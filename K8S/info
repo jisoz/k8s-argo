@@ -1,0 +1,17 @@
+argo cd need access  to be able to pull the repo
+
+- create ssh-key pair :ssh-keygen -t ed25519 -C "jadtech.issa@outlook.com" -f ~./ssh/argocd_ed25519 (bash)
+powershell: ssh-keygen -t ed25519 -C "jadtech.issa@outlook.com" -f "$env:USERPROFILE\.ssh\argocd_ed25519"
+
+
+-> put the private in repo-secret.yaml
+
+
+put the publickey in github
+
+
+“The Argo CD Application defines the desired state: which Git repository, path, and sync behavior to deploy into a Kubernetes cluster. The repository Secret provides authentication credentials, allowing Argo CD to securely clone the private repository using SSH.”
+
+
+- kubectl apply -f repo-secret.yaml
+- kubectl apply -f  application.yaml

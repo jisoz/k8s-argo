@@ -1,0 +1,28 @@
+#This file tells Argo CD what to deploy, from where, and how.
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application   #Argo CD CRD, not standard Kubernetes.
+metadata:
+  name: apps-dev
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io/foreground  #“When I delete this Application, also delete everything it created.”
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:jisoz/simple-go-app-argo.git
+    targetRevision: HEAD
+    path: envs/dev/apps
+  destination:
+    server: https://kubernetes.default.svc #Deploy into the same cluster where Argo CD runs
+  syncPolicy:
+    automated: #No manual sync needed
+      prune: true  #Delete resources removed from Git
+      selfHeal: true #Fix drift automatically
+      allowEmpty: false #Don’t wipe cluster if repo is empty
+    syncOptions:
+    - Validate=true
+    - CreateNamespace=false
+    - PrunePropagationPolicy=foreground
+    - PruneLast=true

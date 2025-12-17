@@ -1,0 +1,30 @@
+---
+serviceAccount:
+  name: argocd-image-updater
+
+authScripts:
+  enabled: true
+  scripts:
+    auth.sh: |
+      #!/bin/sh
+      aws ecr  get-authorization-token --region us-east-2 --output text --query 'authorizationData[].authorizationToken' | base64 -d
+
+config:
+  registries:
+  - name: ECR
+    api_url: https://278584440734.dkr.ecr.us-east-2.amazonaws.com
+    prefix: 278584440734.dkr.ecr.us-east-2.amazonaws.com
+    ping: yes
+    insecure: no
+    credentials: ext:/scripts/auth.sh
+    credsexpire: 10h
+
+
+#     What Helm does with this
+
+# When Helm installs argocd-image-updater, the chart:
+
+# 1️⃣ Creates a ConfigMap
+# 2️⃣ Stores your script (auth.sh) inside it
+# 3️⃣ Mounts that ConfigMap into the pod
+# 4️⃣ Mounts it at this path inside the container:
